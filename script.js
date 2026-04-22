@@ -23,8 +23,8 @@ const products = [
   { id:22, name:"Crystal Heart Hoop Earrings", category:"earring", categoryLabel:"Earring", image:"assets/jwellery/categories/Earrings S.Steel/Crystal Heart Hoop Earrings.png", price:350, oldPrice:null, badge:"New", desc:"Stainless steel earrings designed to add a neat sparkle to your look.", isNew:true },
   { id:23, name:"Luxe Crystal Oval Hoops", category:"earring", categoryLabel:"Earring", image:"assets/jwellery/categories/Earrings S.Steel/Luxe Crystal Oval Hoops.jpeg", price:350, oldPrice:null, badge:"New", desc:"Stainless steel earrings designed to add a neat sparkle to your look.", isNew:true },
   { id:24, name:"Marble Clover Stud Earrings", category:"earring", categoryLabel:"Earring", image:"assets/jwellery/categories/Earrings S.Steel/Marble Clover Stud Earrings.png", price:200, oldPrice:null, badge:"New", desc:"Stainless steel earrings designed to add a neat sparkle to your look.", isNew:true },
-  { id:25, name:"Ocean Breeze Silk Roses", category:"bouquet", categoryLabel:"Bouquet", image:"assets/jwellery/categories/Forever bouquet/Ocean Breeze Silk Roses.jpeg", price:800, oldPrice:null, badge:"New", desc:"Forever bouquet arrangement, perfect for gifting and special moments.", isNew:true },
-  { id:26, name:"Pink Forever Bouquet", category:"bouquet", categoryLabel:"Bouquet", image:"assets/jwellery/categories/Forever bouquet/WhatsApp Image 2026-04-16 at 12.17.37 AM.jpeg", price:850, oldPrice:null, badge:"New", desc:"Forever bouquet arrangement, perfect for gifting and special moments.", isNew:true },
+  { id:25, name:"Ocean Breeze Silk Roses", category:"bouquet", categoryLabel:"Bouquet", image:"assets/jwellery/categories/Forever bouquet/Ocean Breeze Silk Roses.jpeg", price:850, oldPrice:null, badge:"New", desc:"Forever bouquet arrangement, perfect for gifting and special moments.", isNew:true },
+  { id:26, name:"Pink Forever Bouquet", category:"bouquet", categoryLabel:"Bouquet", image:"assets/jwellery/categories/Forever bouquet/Pink Forever Bouquet.jpeg", price:800, oldPrice:null, badge:"New", desc:"Forever bouquet arrangement, perfect for gifting and special moments.", isNew:true },
   { id:27, name:"Black Enamel Heart Necklace", category:"necklace", categoryLabel:"Necklace", image:"assets/jwellery/categories/necklaces S.Steel/Black Enamel Heart Necklace.png", price:650, oldPrice:null, badge:"New", desc:"Stainless steel necklace set with a graceful design for casual and festive wear.", isNew:true },
   { id:28, name:"Blue Cat-Eye Sphere Pendant", category:"necklace", categoryLabel:"Necklace", image:"assets/jwellery/categories/necklaces S.Steel/Blue Cat-Eye Sphere Pendant.png", price:550, oldPrice:null, badge:"New", desc:"Stainless steel necklace set with a graceful design for casual and festive wear.", isNew:true },
   { id:29, name:"Bow-Knot Necklace", category:"necklace", categoryLabel:"Necklace", image:"assets/jwellery/categories/necklaces S.Steel/Bow-Knot Necklace.png", price:750, oldPrice:null, badge:"New", desc:"Stainless steel necklace set with a graceful design for casual and festive wear.", isNew:true },
@@ -58,7 +58,11 @@ const products = [
   { id:57, name:"Honeycomb Gold Statement Ring", category:"ring", categoryLabel:"Ring", image:"assets/jwellery/categories/stainless steel rings/Honeycomb Gold Statement Ring.png", price:500, oldPrice:null, badge:"New", desc:"Elegant ring with a stylish statement design for daily and occasion wear.", isNew:true },
   { id:58, name:"Minimal Pearl Glow Ring", category:"ring", categoryLabel:"Ring", image:"assets/jwellery/categories/stainless steel rings/Minimal Pearl Glow Ring.png", price:500, oldPrice:null, badge:"New", desc:"Elegant ring with a stylish statement design for daily and occasion wear.", isNew:true },
   { id:59, name:"Royal Mesh Gold Ring", category:"ring", categoryLabel:"Ring", image:"assets/jwellery/categories/stainless steel rings/Royal Mesh Gold Ring.png", price:500, oldPrice:null, badge:"New", desc:"Elegant ring with a stylish statement design for daily and occasion wear.", isNew:true },
+  { id:60, name:"RoseBouquet", category:"bouquet", categoryLabel:"Bouquet", image:"assets/jwellery/categories/Forever bouquet/RoseBouquet.png", price:650, oldPrice:null, badge:"New", desc:"Forever bouquet arrangement, perfect for gifting and special moments.", isNew:true },
+  { id:61, name:"RoseGlow", category:"bouquet", categoryLabel:"Bouquet", image:"assets/jwellery/categories/Forever bouquet/RoseGlow.jpeg", price:250, oldPrice:null, badge:"New", desc:"Forever bouquet arrangement, perfect for gifting and special moments.", isNew:true },
 ];
+
+const soldProductIds = new Set([2, 3, 4, 5, 6, 9, 10, 11, 15, 16, 17, 21, 22, 29, 35, 41, 50, 51]);
 
 let cart = [];
 let currentCategory = 'all';
@@ -88,7 +92,7 @@ function renderProducts(list) {
     <div class="product-card" onclick="openProductModal(${p.id})">
       ${p.badge ? `<div class="product-badge ${p.badge.toLowerCase()}">${p.badge}</div>` : ''}
       <div class="product-img">
-        <img src="${p.image}" alt="${p.name}">
+        <img src="${p.image}" alt="${p.name}" class="${p.isSold ? 'is-sold' : ''}">
         <button class="wishlist-btn ${wishlist.has(p.id)?'liked':''}" onclick="event.stopPropagation();toggleWishlist(${p.id},this)" title="Wishlist">
           ${wishlist.has(p.id)?'&#10084;':'&#9825;'}
         </button>
@@ -102,7 +106,7 @@ function renderProducts(list) {
             <span class="price">PKR ${p.price.toLocaleString()}</span>
             ${p.oldPrice ? `<span class="price-old">PKR ${p.oldPrice.toLocaleString()}</span>` : ''}
           </div>
-          <button class="add-to-cart" onclick="event.stopPropagation();addToCart(${p.id})">Add +</button>
+          <button class="add-to-cart ${p.isSold ? 'disabled' : ''}" ${p.isSold ? 'disabled' : ''} onclick="event.stopPropagation();addToCart(${p.id})">${p.isSold ? 'Sold' : 'Add +'}</button>
         </div>
       </div>
     </div>
@@ -133,11 +137,11 @@ function openProductModal(id) {
         </div>
         <div class="product-meta-box">
           <span>Status</span>
-          <strong>${p.badge || (p.isNew ? 'New Arrival' : 'Signature Piece')}</strong>
+          <strong>${p.isSold ? 'Sold Out' : (p.badge || (p.isNew ? 'New Arrival' : 'Signature Piece'))}</strong>
         </div>
       </div>
       <div class="product-modal-actions">
-        <button class="btn-primary" onclick="addToCart(${p.id})">Add to Cart</button>
+        <button class="btn-primary ${p.isSold ? 'disabled' : ''}" ${p.isSold ? 'disabled' : ''} onclick="addToCart(${p.id})">${p.isSold ? 'Sold Out' : 'Add to Cart'}</button>
         <button class="btn-outline" onclick="toggleWishlistFromModal(${p.id})">${wishlist.has(p.id) ? 'Remove Wishlist' : 'Add to Wishlist'}</button>
       </div>
     </div>
@@ -158,6 +162,14 @@ function getFiltered() {
     p.price <= currentMaxPrice
   );
 }
+
+products.forEach(product => {
+  if (soldProductIds.has(product.id)) {
+    product.isSold = true;
+    product.badge = 'Sold';
+    product.isNew = false;
+  }
+});
 
 function filterCategory(cat, btn) {
   currentCategory = cat;
